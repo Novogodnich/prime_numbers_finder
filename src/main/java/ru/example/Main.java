@@ -1,25 +1,28 @@
 package ru.example;
 
 import lombok.NonNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.PrintStream;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Main {
     private final static BigInteger THREE = new BigInteger("3");
     private final static BigInteger HUNDRED_THOUSANDS = new BigInteger("100000");
-    static void main() {
-        System.out.println("Choose, what you want to do:\n1 -- standard: find prime numbers\n2 -- find prime factors of a number");
+    static void main() throws InterruptedException {
+        System.out.println("Choose, what you want to do:\n1 -- standard: find prime numbers\n2 -- find prime factors of a number\n3 -- find prime common divisors");
 
         Scanner scn = new Scanner(System.in);
 
         switch (scn.nextLine()) {
             case "1": break;
             case "2": findFactors(scn, null); return;
+            case "3": findCommonDivisors(scn, null); return;
             default: System.out.println("Invalid input"); main(); break;
         }
 
@@ -38,7 +41,6 @@ public class Main {
         if (start.compareTo(end) > 0) throw new IllegalArgumentException("start cannot be > end");
         if (start.compareTo(BigInteger.ZERO) < 0) throw new IllegalArgumentException("start or end cannot be < 0");
         if (start.mod(BigInteger.TWO).equals(BigInteger.ZERO)) start = start.add(BigInteger.ONE);
-        //if (start.equals(BigInteger.ONE)) start = start.add(BigInteger.TWO);
 
         if (start.compareTo(new BigInteger(String.valueOf(Long.MAX_VALUE))) < 0 && end.compareTo(new BigInteger(String.valueOf(Long.MAX_VALUE))) < 0) {
             System.out.println("Using Long mode");
@@ -82,7 +84,71 @@ public class Main {
         }
     }
 
-    public static void findFactors(Scanner scn, PrintStream out) {
+
+    public static void findCommonDivisors(@Nullable Scanner scn, @Nullable PrintStream out) {
+        if (scn == null) scn = new Scanner(System.in);
+        if (out == null) out = System.out;
+
+        out.println("Enter numbers separated by spaces.");
+
+        final List<Long> numbers = new ArrayList<>();
+
+        while (numbers.isEmpty()) {
+            try {
+                Arrays.stream(scn.nextLine().split(" "))
+                        .map(Long::parseLong)
+                        .forEach(numbers::add);
+
+                if (numbers.isEmpty()) throw new NumberFormatException();
+            } catch (NumberFormatException | NullPointerException ignored) {
+                out.println("Invalid input");
+            }
+        }
+
+        final List<List<Long>> primes = new ArrayList<>();
+
+        for (final long number : numbers) {
+            if (number < 1) {
+                out.println("Only positive numbers are supported.");
+                return;
+            }
+
+            final var futures = start(3, number);
+            final List<Long> divisors = new ArrayList<>();
+
+            long temp = number;
+            if (temp >= 2) {
+                while (temp % 2 == 0) {
+                    divisors.add(2L);
+                    temp /= 2;
+                }
+            }
+
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+
+            for (CompletableFuture<List<Long>> future : futures) {
+                divisors.addAll(future.join());
+            }
+
+            divisors.removeIf(prime -> number % prime != 0);
+
+            primes.add(divisors);
+        }
+
+        final List<Long> candidates = new ArrayList<>(primes.getFirst());
+
+        primes.stream().skip(1).forEach(candidates::retainAll);
+
+        if (candidates.isEmpty()) {
+            System.out.println("Numbers are coprime");
+            return;
+        }
+
+        out.println("Result: " + candidates.stream().sorted().map(String::valueOf).collect(Collectors.joining(", ")));
+    }
+
+
+    public static void findFactors(@Nullable Scanner scn, @Nullable PrintStream out) throws InterruptedException {
         if (scn == null) scn = new Scanner(System.in);
         if (out == null) out = System.out;
         out.println("Enter a number");
@@ -116,14 +182,6 @@ public class Main {
                 future.join();
             }
 
-            /*while (!primes.contains(number)) {
-                for (Long prime : primes) {
-                    if (number % prime == 0 && prime != 1) {
-                        number = number / prime;
-                        result.add(prime);
-                    }
-                }
-            }*/
 
             out.println("Result:");
             if (!(number.get() == new AtomicLong(1).get())) out.print(number + " ");
