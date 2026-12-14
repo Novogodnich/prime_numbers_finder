@@ -37,7 +37,7 @@ public class MainTest {
     }
 
     @Test
-    void checkFindingFactors() throws IOException {
+    void checkFindingFactors() throws IOException, InterruptedException {
         PipedInputStream in = new PipedInputStream();
         PipedOutputStream out = new PipedOutputStream(in);
         PipedInputStream factorsIn = new PipedInputStream();
@@ -53,5 +53,22 @@ public class MainTest {
             factorsScanner.nextLine();
         }
         assertEquals("149100511397 3 23 2 2 ", factorsScanner.nextLine());
+    }
+
+    @Test
+    void checkCommonDivisors() throws IOException {
+        PipedInputStream in = new PipedInputStream();
+        PipedOutputStream out = new PipedOutputStream(in);
+        PipedInputStream divisorsIn = new PipedInputStream();
+        PipedOutputStream divisorsOut = new PipedOutputStream(divisorsIn);
+        PrintStream divisorsOutput = new PrintStream(divisorsOut);
+        Scanner divisorsScanner = new Scanner(divisorsIn);
+
+        out.write("854 520 410\n".getBytes());
+
+        Main.findCommonDivisors(new Scanner(in), divisorsOutput);
+
+        divisorsScanner.nextLine();
+        assertEquals("Result: 2", divisorsScanner.nextLine().strip());
     }
 }

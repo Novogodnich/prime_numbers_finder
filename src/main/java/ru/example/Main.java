@@ -140,7 +140,7 @@ public class Main {
         primes.stream().skip(1).forEach(candidates::retainAll);
 
         if (candidates.isEmpty()) {
-            System.out.println("Numbers are coprime");
+            out.println("Numbers are coprime");
             return;
         }
 
