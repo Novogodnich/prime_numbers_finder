@@ -4,6 +4,7 @@ This is a utility which performs various operations on prime numbers
 ## Features
 This program can find prime numbers in diapason or find prime factors of a number.
 
+ - Finding of prime common divisors
  - Asynchronized(faster) finding of numbers
  - Tested on very big numbers(from 1 000 000 000)
  - Tests before compile that checks that program works normally
@@ -32,11 +33,3 @@ Finding prime factors:
 | 9 548 632 487    | 14       |
 | 5 473 285 149 625   | 96         |
 | 4 831 510 341 851 253 | 1861       |
-
-
-## Why this program?
-I know that this program has many more efficient alternatives.
-
-This program is specified on prime numbers. It means that **all updates of it will be concentrated on their**.
-
-Other programs often focus on functionality that you do not need.
